@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Artefacts produits par `uv run python -m ml.train` (le dataset, lui, est versionné)
+backend/model/
+
+# OS & éditeurs
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Secrets
+.env
+.env.local
