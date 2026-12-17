@@ -1,0 +1,9 @@
+{
+  "k": 10,
+  "echelle_km": 0.3,
+  "echelle_surface": 0.4,
+  "echelle_pieces": 3.0,
+  "quantile_bas": 0.25,
+  "quantile_haut": 0.75,
+  "rayon_fiable_km": 1.0
+}
