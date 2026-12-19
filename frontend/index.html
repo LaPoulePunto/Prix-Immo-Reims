@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prix Immo Reims · estimation d’après les ventes DVF</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Prix Immo Reims</h1>
+    <p class="accroche">Ce que vaut un logement à Reims, d'après les ventes réellement signées chez le notaire.</p>
+    <p class="modele" id="modele"></p>
+  </header>
+
+  <main>
+    <section class="panneau">
+      <form id="formulaire" autocomplete="off">
+        <label for="adresse">Adresse</label>
+        <div class="recherche">
+          <input id="adresse" type="text" placeholder="12 rue de Vesle" required>
+          <ul id="suggestions" role="listbox" hidden></ul>
+        </div>
+        <p class="aide">ou cliquez sur la carte</p>
+
+        <fieldset class="types">
+          <legend>Type de bien</legend>
+          <label><input type="radio" name="type" value="appartement" checked> Appartement</label>
+          <label><input type="radio" name="type" value="maison"> Maison</label>
+        </fieldset>
+
+        <div class="ligne">
+          <div>
+            <label for="surface">Surface</label>
+            <div class="unite"><input id="surface" type="number" min="9" max="400" value="65" required><span>m²</span></div>
+          </div>
+          <div>
+            <label for="pieces">Pièces</label>
+            <input id="pieces" type="number" min="1" max="15" value="3" required>
+          </div>
+        </div>
+
+        <button type="submit" id="estimer" disabled>Estimer</button>
+        <p class="erreur" id="erreur" hidden></p>
+      </form>
+
+      <div id="resultat" hidden>
+        <p class="prix" id="prix"></p>
+        <p class="fourchette" id="fourchette"></p>
+        <p class="detail" id="prix-m2"></p>
+        <p class="fiabilite" id="fiabilite"></p>
+      </div>
+    </section>
+
+    <section class="carte-et-ventes">
+      <div id="carte"></div>
+      <div id="ventes" hidden>
+        <h2>Les ventes qui fondent l'estimation</h2>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Rue</th><th>Surface</th><th>Pièces</th><th>Prix</th><th>€/m² actualisé</th><th>Distance</th></tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Données : <a href="https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/">DVF géolocalisées</a> (Etalab, licence ouverte) ·
+    adresses : <a href="https://geoservices.ign.fr/documentation/services/services-geoplateforme/geocodage">Géoplateforme IGN</a> ·
+    fond de carte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ·
+    <a href="/docs">API</a>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
