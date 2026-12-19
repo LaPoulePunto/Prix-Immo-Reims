@@ -78,4 +78,56 @@ input:focus { outline: 2px solid var(--encre); outline-offset: -1px; }
 .types label { font-weight: 400; font-size: 0.95rem; display: flex; align-items: center; gap: 0.35rem; }
 .types input { accent-color: var(--encre); }
 
-.l
+.ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+.ligne label { display: block; margin-bottom: 0.35rem; }
+.unite { position: relative; }
+.unite span { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); color: var(--gris); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--encre);
+  color: var(--blanc);
+  cursor: pointer;
+}
+button:disabled { background: var(--filet); color: var(--gris); cursor: default; }
+.erreur { margin: 0.5rem 0 0; color: var(--brique); font-size: 0.9rem; }
+
+#resultat p { margin: 0; }
+.prix { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fourchette { font-variant-numeric: tabular-nums; }
+.detail { color: var(--gris); font-size: 0.9rem; margin-top: 0.15rem !important; }
+.fiabilite {
+  margin-top: 0.9rem !important;
+  padding-left: 0.6rem;
+  border-left: 3px solid currentColor;
+  font-size: 0.9rem;
+}
+.fiabilite span { color: var(--encre); }
+.fiabilite.bonne { color: var(--bonne); }
+.fiabilite.moyenne { color: var(--moyenne); }
+.fiabilite.faible { color: var(--faible); }
+
+.carte-et-ventes { display: flex; flex-direction: column; min-height: 0; }
+#carte { flex: 1; min-height: 420px; background: #e8e5de; }
+.leaflet-container { font: inherit; }
+
+#ventes { padding: 1.25rem 1.5rem 1.5rem; border-top: 1px solid var(--filet); }
+h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 0.8rem; color: var(--gris); padding: 0 0.5rem 0.4rem 0; border-bottom: 1px solid var(--filet); }
+td { padding: 0.4rem 0.5rem 0.4rem 0; border-bottom: 1px solid var(--filet); }
+th:nth-child(n+3), td:nth-child(n+3) { text-align: right; }
+tr.actif td { background: var(--blanc); }
+
+footer { padding: 0.75rem 1.5rem; font-size: 0.8rem; color: var(--gris); border-top: 1px solid var(--filet); }
+
+@media (max-width: 800px) {
+  header { flex-wrap: wrap; }
+  main { grid-template-columns: 1fr; }
+  .panneau { border-right: 0; }
+  th:nth-child(4), td:nth-child(4) { display: none; }
+}
