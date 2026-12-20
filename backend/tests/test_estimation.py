@@ -67,6 +67,38 @@ def ligne_dvf(mutation="m1", **champs) -> dict[str, str]:
     return {**base, **champs}
 
 
+def test_health(client):
+    sante = client.get("/health").json()
+    assert sante["status"] == "ok"
+    assert sante["modele"] == "test"
+
+
+def test_estimation(client):
+    reponse = client.post("/api/estimation", json=DEMANDE)
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["prix_bas"] <= corps["prix"] <= corps["prix_haut"]
+    assert len(corps["comparables"]) == 10
+
+
+def test_une_adresse_hors_de_reims_est_refusee(client):
+    reponse = client.post("/api/estimation", json={**DEMANDE, "lat": 48.85})
+    assert reponse.status_code == 422
+    assert reponse.json()["detail"][0]["loc"][-1] == "lat"
+
+
+def test_sans_modele(tmp_path):
+    client = TestClient(create_app(model_path=tmp_path / "absent.npz"))
+    assert client.get("/health").json()["status"] == "degraded"
+    assert client.post("/api/estimation", json=DEMANDE).status_code == 503
+
+
+def test_modele_charge_depuis_le_disque(estimateur, tmp_path):
+    estimateur.save(tmp_path / "model.npz")
+    client = TestClient(create_app(model_path=tmp_path / "model.npz"))
+    assert client.get("/api/modele").json()["params"]["k"] == 10
+
+
 def test_estimation_coherente(estimateur):
     e = estimateur.estime("appartement", 60, 3, LAT0, LON0)
     assert len(e.comparables) == Params().k
