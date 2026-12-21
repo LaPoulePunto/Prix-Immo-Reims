@@ -161,3 +161,9 @@ def test_train_refuse_un_jeu_invalide(tmp_path):
     assert train.main(donnees=csv, sortie=tmp_path) == 1
 
 
+# on ne compare pas à reference.json ici : c'est le boulot de la barrière en CI
+@pytest.mark.parametrize("mdape_prod, code", [(0.5, 0), (0.05, 1)])
+def test_la_barriere(sortie, tmp_path, mdape_prod, code):
+    reference = tmp_path / "reference.json"
+    reference.write_text(json.dumps({"mdape": mdape_prod, "tolerance": 0.005}))
+    assert gate.main(metrics=sortie / "metrics.json", reference=reference) == code
