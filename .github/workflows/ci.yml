@@ -1,0 +1,82 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  qualite:
+    name: Lint et sécurité du code
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --python ${{ env.PYTHON_VERSION }}
+      - name: Ruff
+        run: uv run ruff check app ml tests
+
+  tests:
+    name: Tests (couverture ≥ 85 %)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --python ${{ env.PYTHON_VERSION }}
+      - name: Pytest
+        run: uv run pytest --cov-report=xml:coverage.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: backend/coverage.xml
+
+  modele:
+    name: Données, entraînement et barrière de qualité
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --no-dev --python ${{ env.PYTHON_VERSION }}
+      - name: Valider le jeu de données
+        run: uv run python -m ml.dataset
+      - name: Entraîner et évaluer sur les 12 derniers mois
+        env:
+          GIT_SHA: ${{ github.sha }}
+        run: uv run python -m ml.train
+      - name: Barrière de qualité (comparaison avec la prod)
+        run: uv run python -m ml.gate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modele
+          path: backend/model/
+          retention-days: 30
+
