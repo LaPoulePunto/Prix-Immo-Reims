@@ -32,6 +32,8 @@ jobs:
       - run: uv sync --frozen --python ${{ env.PYTHON_VERSION }}
       - name: Ruff
         run: uv run ruff check app ml tests
+      - name: Bandit
+        run: uv run bandit -r app ml -ll
 
   tests:
     name: Tests (couverture ≥ 85 %)
