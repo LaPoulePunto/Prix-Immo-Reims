@@ -99,6 +99,13 @@ def test_modele_charge_depuis_le_disque(estimateur, tmp_path):
     assert client.get("/api/modele").json()["params"]["k"] == 10
 
 
+def test_page_et_entetes_de_securite(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    assert "content-security-policy" not in client.get("/docs").headers
+
+
 def test_estimation_coherente(estimateur):
     e = estimateur.estime("appartement", 60, 3, LAT0, LON0)
     assert len(e.comparables) == Params().k
