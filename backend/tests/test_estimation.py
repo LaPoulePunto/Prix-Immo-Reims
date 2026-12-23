@@ -99,6 +99,13 @@ def test_modele_charge_depuis_le_disque(estimateur, tmp_path):
     assert client.get("/api/modele").json()["params"]["k"] == 10
 
 
+def test_page_et_entetes_de_securite(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    assert "content-security-policy" not in client.get("/docs").headers
+
+
 def test_estimation_coherente(estimateur):
     e = estimateur.estime("appartement", 60, 3, LAT0, LON0)
     assert len(e.comparables) == Params().k
@@ -161,3 +168,9 @@ def test_train_refuse_un_jeu_invalide(tmp_path):
     assert train.main(donnees=csv, sortie=tmp_path) == 1
 
 
+# on ne compare pas à reference.json ici : c'est le boulot de la barrière en CI
+@pytest.mark.parametrize("mdape_prod, code", [(0.5, 0), (0.05, 1)])
+def test_la_barriere(sortie, tmp_path, mdape_prod, code):
+    reference = tmp_path / "reference.json"
+    reference.write_text(json.dumps({"mdape": mdape_prod, "tolerance": 0.005}))
+    assert gate.main(metrics=sortie / "metrics.json", reference=reference) == code

@@ -1,0 +1,5 @@
+{
+  "mdape": 0.1402,
+  "tolerance": 0.005,
+  "commentaire": "Erreur médiane du modèle en production (v2.0.0, test sur 2025). À modifier uniquement dans une PR qui explique pourquoi."
+}
