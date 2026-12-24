@@ -137,6 +137,14 @@ jobs:
         if: failure()
         run: docker logs prix-immo-reims
 
+      - name: Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: prix-immo-reims:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
       - name: Publier sur GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
