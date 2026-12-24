@@ -1,0 +1,8 @@
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/app/
+!backend/ml/
+!backend/model/model.npz
+!frontend/
+**/__pycache__
