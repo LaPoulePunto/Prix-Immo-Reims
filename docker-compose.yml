@@ -1,0 +1,14 @@
+# entraîner le modèle avant : cd backend && uv run python -m ml.train
+services:
+  prix-immo-reims:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        GIT_SHA: ${GIT_SHA:-local}
+    image: prix-immo-reims:local
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    ports:
+      - "8000:8000"
