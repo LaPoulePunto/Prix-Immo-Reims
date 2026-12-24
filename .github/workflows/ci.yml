@@ -82,3 +82,66 @@ jobs:
           path: backend/model/
           retention-days: 30
 
+  image:
+    name: Image Docker, smoke test, scan et publication
+    runs-on: ubuntu-latest
+    needs: [qualite, tests, modele]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # on reprend le modèle qui a passé la barrière
+      - uses: actions/download-artifact@v4
+        with:
+          name: modele
+          path: backend/model
+
+      - name: Version et nom de l'image
+        id: meta
+        run: |
+          echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/prix-immo-reims" >> "$GITHUB_OUTPUT"
+
+      - name: Construire
+        run: |
+          docker build -t prix-immo-reims:ci \
+            --build-arg APP_VERSION=${{ steps.meta.outputs.version }} \
+            --build-arg GIT_SHA=${{ github.sha }} \
+            --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
+            .
+
+      - name: Smoke test
+        run: |
+          docker run -d --name prix-immo-reims -p 8000:8000 --read-only --tmpfs /tmp prix-immo-reims:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+          curl -fsS localhost:8000/health | grep -q '"status":"ok"'
+
+          curl -fsS -D - -o /dev/null localhost:8000/ | grep -qi '^content-security-policy:'
+
+          # T3 de 65 m² près de la cathédrale, juste un ordre de grandeur
+          prix=$(curl -fsS -X POST localhost:8000/api/estimation \
+            -H 'Content-Type: application/json' \
+            -d '{"type":"appartement","surface":65,"pieces":3,"lat":49.2535,"lon":4.034}' \
+            | python3 -c 'import json, sys; print(int(json.load(sys.stdin)["prix"]))')
+          echo "Prix estimé : $prix €"
+          test "$prix" -gt 100000 && test "$prix" -lt 400000
+
+          # hors de Reims -> 422
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/api/estimation \
+            -H 'Content-Type: application/json' \
+            -d '{"type":"maison","surface":90,"pieces":4,"lat":48.85,"lon":2.35}')" = 422
+
+      - name: Journaux du conteneur
+        if: failure()
+        run: docker logs prix-immo-reims
+
+      - name: Publier sur GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in "${{ steps.meta.outputs.version }}" "sha-${GITHUB_SHA::7}" latest; do
+            docker tag prix-immo-reims:ci "${{ steps.meta.outputs.image }}:$tag"
+            docker push "${{ steps.meta.outputs.image }}:$tag"
+          done
