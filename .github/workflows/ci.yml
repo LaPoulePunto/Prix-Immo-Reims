@@ -93,7 +93,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # on reprend le modèle qui a passé la barrière
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: modele
           path: backend/model
